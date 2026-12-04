@@ -18,7 +18,10 @@ def load_env() -> None:
     """Read KEY=VALUE lines from tools/.env into the environment (existing values win)."""
     if not ENV_FILE.exists():
         return
-    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+    raw = ENV_FILE.read_bytes()
+    # Windows editors sometimes save with a byte-order mark or as UTF-16; handle both.
+    text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
+    for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
