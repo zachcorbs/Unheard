@@ -29,3 +29,9 @@ Status: step 1 (app skeleton) runs on Zach's iPhone. Step 2 (private backend) is
 - Test caveat: in the container the local Edge Runtime could not download npm packages through the network proxy, so the access tests called the same function code served by Deno directly instead of through the local API gateway. The platform JWT check was therefore not exercised; the functions' own sign-in check was. The tests will run end to end against the hosted dev project.
 - Not yet done: hosted Supabase project (needs Zach's account), running the tests against it, connecting the app (step 3).
 - Next action: Zach follows `docs/SETUP_BACKEND.md`; then step 3, Discover feed and Reveal in the app.
+
+### 2026-12-04: Step 2 fix, hosted project permissions
+- Issue: on Zach's hosted project, all 24 access tests errored with 403 when the seed step inserted into `artists`. New Supabase projects no longer grant table access to API roles automatically (Supabase changelog 45329), while the local stack still does, so local tests did not catch it.
+- Fix: migration `20261204180000_grant_server_access.sql` grants table access to `service_role` only. The seed script now removes uploaded audio if the row inserts fail, and a 403 explains how to apply migrations.
+- Tests actually run (cloud container, local stack): reproduced the hosted behaviour by revoking `service_role` grants (5 passed, 24 errors), applied the new migration (29 passed), then a full `db reset` (29 passed).
+- Known leftover: the failed runs on the hosted project may have left test audio files in the `audio` bucket (no database rows point to them). Harmless; can be deleted from the Storage page.

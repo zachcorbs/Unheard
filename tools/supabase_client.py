@@ -58,6 +58,9 @@ class Admin:
         response = self.session.post(
             f"{self.url}/rest/v1/{table}", json=row, headers={"Prefer": "return=representation"}, timeout=30
         )
+        if response.status_code == 403:
+            raise RuntimeError(f"The server refused to write to '{table}': {response.text}. "
+                               "Run 'npx.cmd supabase@3.5.0 db push --remote' from the unheard folder to apply all migrations.")
         response.raise_for_status()
         return response.json()[0]
 

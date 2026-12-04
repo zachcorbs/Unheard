@@ -62,7 +62,15 @@ def seed_track(admin: Admin, track: dict, base_dir: Path, artist_ids: dict[str, 
     preview_path = f"previews/{uuid.uuid4()}.m4a"
     admin.upload(BUCKET, full_path, full_file)
     admin.upload(BUCKET, preview_path, preview_file)
+    try:
+        return _insert_rows(admin, track, artist_ids, full_path, preview_path, preview_file)
+    except Exception:
+        admin.remove(BUCKET, [full_path, preview_path])  # don't leave orphan audio behind
+        raise
 
+
+def _insert_rows(admin: Admin, track: dict, artist_ids: dict[str, str], full_path: str,
+                 preview_path: str, preview_file: Path) -> dict:
     artist_name = track["artist"].strip()
     if artist_name not in artist_ids:
         artist_ids[artist_name] = admin.insert("artists", {"display_name": artist_name})["id"]
