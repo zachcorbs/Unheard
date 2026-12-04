@@ -1,5 +1,5 @@
 # Project progress
-Status: step 1 of the "Swipe and Reveal" prototype (empty app skeleton) built; waiting for a run on Zach's iPhone.
+Status: step 1 (app skeleton) runs on Zach's iPhone. Step 2 (private backend) is built and tested locally; waiting for Zach to create the Supabase dev project.
 
 ## Decisions confirmed (2026-12-04)
 - Founder: some Python experience, about 20 hours/week, budget £0 for now (free tiers only), has an iPhone, develops on Windows.
@@ -19,3 +19,13 @@ Status: step 1 of the "Swipe and Reveal" prototype (empty app skeleton) built; w
 - Tests actually run (in the cloud container): `npm run typecheck` passed. `npx expo export --platform ios` produced a bundle with no errors. `npx expo-doctor`: 18/20 checks passed; the 2 failures were network checks that could not reach Expo's servers from the container, not project errors. `npm audit` reports 3 moderate issues in the fresh template's dependencies; left for now, not force-fixed.
 - Not yet done: running on a real iPhone with Expo Go. If Expo Go says the project's SDK is incompatible, the App Store Expo Go may still be on SDK 57; switch with `npx expo install expo@^57.0.0 --fix`.
 - Next action: Zach runs the app on his iPhone (steps in `mobile/README.md`), then step 2: Supabase project, schema, privacy rules and seed tracks.
+
+### 2026-12-04: Step 1 confirmed on device
+- Zach ran the app on his iPhone with Expo Go (SDK 58 accepted). On Windows he needed `npm.cmd`/`npx.cmd` (PowerShell execution policy) and the branch checkout before `cd mobile`; `mobile/README.md` now says so.
+
+### 2026-12-04: Step 2, private backend
+- Changes: `supabase/` project (CLI 3.5.0). Migration `20261204170000_swipe_and_reveal.sql`: `artists`, `tracks`, `track_previews`; RLS on with no policies; privileges revoked from `anon` and `authenticated`; server-only SQL functions `discover_feed_rows` and `reveal_track` (public tracks only); private `audio` bucket with no storage policies. Edge Functions `discover-feed` (signed-in users only; returns preview id, genre, mood, neutral colour and a 5-minute signed link) and `reveal` (public tracks only; returns title, artist and a 1-hour signed link; private and unknown ids both return 404). Python tools: `tools/audio.py` (FFmpeg: 30 s previews with fades, all tags, artwork and chapters stripped), `tools/seed_tracks.py` (random object names), `tools/tests/`. Setup guide: `docs/SETUP_BACKEND.md`.
+- Tests actually run (cloud container, against a local Supabase stack started with the CLI): `pytest` 29 passed (5 audio-processing tests, 24 access tests). A deliberate regression (feed function returning private tracks) made `test_private_track_never_in_feed` fail, then passed again after reset. `deno check` on both functions passed.
+- Test caveat: in the container the local Edge Runtime could not download npm packages through the network proxy, so the access tests called the same function code served by Deno directly instead of through the local API gateway. The platform JWT check was therefore not exercised; the functions' own sign-in check was. The tests will run end to end against the hosted dev project.
+- Not yet done: hosted Supabase project (needs Zach's account), running the tests against it, connecting the app (step 3).
+- Next action: Zach follows `docs/SETUP_BACKEND.md`; then step 3, Discover feed and Reveal in the app.
