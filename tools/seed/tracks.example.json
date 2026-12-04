@@ -1,0 +1,20 @@
+[
+  {
+    "file": "audio/first-song.mp3",
+    "artist": "Your Artist Name",
+    "title": "First Song",
+    "genre": "indie",
+    "mood": "chill",
+    "visibility": "public",
+    "preview_start_seconds": 30
+  },
+  {
+    "file": "audio/unfinished-demo.wav",
+    "artist": "Your Artist Name",
+    "title": "Unfinished Demo",
+    "genre": "indie",
+    "mood": "moody",
+    "visibility": "private",
+    "preview_start_seconds": 0
+  }
+]
