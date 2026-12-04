@@ -1,41 +1,54 @@
+import type { Session } from '@supabase/supabase-js';
+import { setAudioModeAsync } from 'expo-audio';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, StyleSheet, Text, View } from 'react-native';
+import { FeedItem } from './src/lib/api';
+import { configProblem, supabase } from './src/lib/supabase';
+import DiscoverScreen from './src/screens/DiscoverScreen';
+import RevealScreen from './src/screens/RevealScreen';
+import SignInScreen from './src/screens/SignInScreen';
+import { colours } from './src/theme';
 
-// Step 1 placeholder screen. The Discover feed replaces this in a later step.
 export default function App() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [revealing, setRevealing] = useState<FeedItem | null>(null);
+
+  useEffect(() => {
+    // Play through the iPhone's silent switch, and pause other apps' audio while a preview plays.
+    setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' }).catch(() => {});
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  let screen;
+  if (configProblem) {
+    screen = <Text style={styles.problem}>{configProblem}</Text>;
+  } else if (session === undefined) {
+    screen = <ActivityIndicator color={colours.text} />;
+  } else if (!session) {
+    screen = <SignInScreen />;
+  } else {
+    screen = (
+      <>
+        <DiscoverScreen paused={revealing !== null} onReveal={setRevealing} onSignOut={() => supabase.auth.signOut()} />
+        <Modal visible={revealing !== null} animationType="slide" onRequestClose={() => setRevealing(null)}>
+          {revealing && <RevealScreen item={revealing} onClose={() => setRevealing(null)} />}
+        </Modal>
+      </>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Unheard</Text>
-      <Text style={styles.subtitle}>Hear the music before you meet the artist.</Text>
-      <Text style={styles.note}>Prototype build. Discover is coming next.</Text>
+    <View style={styles.root}>
+      {screen}
       <StatusBar style="light" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#111114',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  title: {
-    color: '#ffffff',
-    fontSize: 40,
-    fontWeight: '700',
-    marginBottom: 12,
-  },
-  subtitle: {
-    color: '#d0d0d8',
-    fontSize: 17,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  note: {
-    color: '#8a8a96',
-    fontSize: 14,
-    textAlign: 'center',
-  },
+  root: { flex: 1, backgroundColor: colours.background, justifyContent: 'center' },
+  problem: { color: colours.danger, textAlign: 'center', padding: 24 },
 });

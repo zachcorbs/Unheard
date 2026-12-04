@@ -1,5 +1,5 @@
 # Project progress
-Status: step 1 (app skeleton) runs on Zach's iPhone. Step 2 (private backend) is built and tested locally; waiting for Zach to create the Supabase dev project.
+Status: steps 1 and 2 done and verified (app on Zach's iPhone; backend on the hosted dev project, 29 tests passed). Step 3 (feed and Reveal in the app) built; waiting for Zach's phone checks.
 
 ## Decisions confirmed (2026-12-04)
 - Founder: some Python experience, about 20 hours/week, budget £0 for now (free tiers only), has an iPhone, develops on Windows.
@@ -35,3 +35,11 @@ Status: step 1 (app skeleton) runs on Zach's iPhone. Step 2 (private backend) is
 - Fix: migration `20261204180000_grant_server_access.sql` grants table access to `service_role` only. The seed script now removes uploaded audio if the row inserts fail, and a 403 explains how to apply migrations.
 - Tests actually run (cloud container, local stack): reproduced the hosted behaviour by revoking `service_role` grants (5 passed, 24 errors), applied the new migration (29 passed), then a full `db reset` (29 passed).
 - Known leftover: the failed runs on the hosted project may have left test audio files in the `audio` bucket (no database rows point to them). Harmless; can be deleted from the Storage page.
+
+- Verified 2026-12-04: Zach applied both migrations and deployed both functions to the hosted dev project `unheard-dev`; `pytest` on his laptop: 29 passed. This also exercised the platform JWT check that the container could not.
+
+### 2026-12-04: Step 3, Discover feed and Reveal in the app
+- Changes (`mobile/`): email and password sign-in (Supabase Auth, session in AsyncStorage, token refresh only while the app is open); Discover, a full-screen vertical swipe feed with one shared `expo-audio` player, so only one preview plays at a time, with tap to pause/replay and a progress bar. The feed reloads if links are near expiry, and plays through the silent switch. Reveal is a modal that pauses the preview, calls `reveal`, and plays the full track with title and artist. `mobile/.env.example` holds the URL and publishable key; the app refuses to start if given a secret key. Added `expo-audio`, `@supabase/supabase-js`, `@react-native-async-storage/async-storage` via `expo install` (SDK 58 versions). `tools/seed_demo.py` adds 6 synthetic tracks (5 public, 1 private). `tools/tests/test_no_secret_in_app.py` fails if a secret key is in the app source, `mobile/.env`, or (with `MOBILE_BUNDLE_DIR`) a built bundle.
+- Tests actually run (cloud container): `npm run typecheck` passed; `npx expo export --platform ios` built; `pytest` 30 passed against the local stack. The secret-key test failed as expected when a fake secret was added to the source, and when the real secret value was planted in a bundle. A Node script with the app's own Supabase library signed in, loaded the feed (5 items, anonymous fields only), revealed a track and got 404 for an unknown id.
+- Not tested here: anything on a real iPhone (audio, swiping, interruptions, silent mode). Those are the phone checks in `mobile/README.md`.
+- Known limits: sign-in tokens are stored unencrypted in AsyncStorage (fine for a prototype; move to secure storage before beta).
