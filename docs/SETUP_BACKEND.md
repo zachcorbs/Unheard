@@ -33,14 +33,15 @@ Close PowerShell and open it again, then check: `ffmpeg -version` and `python --
 ```powershell
 npx.cmd supabase@3.5.0 login
 npx.cmd supabase@3.5.0 link --project-ref YOUR_PROJECT_REF
-npx.cmd supabase@3.5.0 db push
+npx.cmd supabase@3.5.0 db push --remote
 npx.cmd supabase@3.5.0 functions deploy discover-feed --use-api
 npx.cmd supabase@3.5.0 functions deploy reveal --use-api
 ```
 
 - `login` opens your browser to approve access.
 - `link` asks for the database password from step 1.
-- `db push` creates the tables, the privacy rules and the private `audio` storage bucket.
+- `db push --remote` creates the tables, the privacy rules and the private `audio` storage bucket in your online project. Without `--remote` it tries a local copy that needs Docker, which you don't have, so always include it.
+- `functions deploy` always goes to your linked online project, so it needs no `--remote`.
 - The two `functions deploy` lines upload the feed and reveal server code.
 
 ## 4. Set up the Python tools
