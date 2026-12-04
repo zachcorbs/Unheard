@@ -2,7 +2,7 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import Equalizer, { equalizerStyle } from '../components/Equalizer';
+import Equalizer, { EQ_BARS } from '../components/Equalizer';
 import { FeedItem, RevealedTrack, revealTrack } from '../lib/api';
 import { useEqualizerLevels } from '../lib/useEqualizerLevels';
 import { colours } from '../theme';
@@ -19,7 +19,7 @@ export default function RevealScreen({ item, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const player = useAudioPlayer(null, { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
-  const levels = useEqualizerLevels(player, equalizerStyle(item.genre).bars, item.genre, status.playing, 7);
+  const levels = useEqualizerLevels(player, EQ_BARS, item.genre, status.playing, 7);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +49,7 @@ export default function RevealScreen({ item, onClose }: Props) {
         <ActivityIndicator color={colours.text} />
       ) : (
         <>
-          <Equalizer genre={item.genre} levels={levels} height={120} />
+          <Equalizer levels={levels} height={120} />
           <Text style={styles.title} accessibilityRole="header">{track.title}</Text>
           <Text style={styles.artist}>{track.artist_name}</Text>
           <Text style={styles.meta}>{track.genre} · {track.mood}</Text>

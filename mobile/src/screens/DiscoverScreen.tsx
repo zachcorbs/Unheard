@@ -11,7 +11,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import Equalizer, { equalizerStyle } from '../components/Equalizer';
+import Equalizer, { EQ_BARS } from '../components/Equalizer';
 import { Feed, FeedItem, fetchFeed } from '../lib/api';
 import { useEqualizerLevels } from '../lib/useEqualizerLevels';
 import { colours } from '../theme';
@@ -51,7 +51,7 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
   const activeGenre = feed?.items[activeIndex]?.genre ?? '';
   const eqLevels = useEqualizerLevels(
     player,
-    equalizerStyle(activeGenre).bars,
+    EQ_BARS,
     activeGenre,
     status.playing,
     seedFromId(feed?.items[activeIndex]?.preview_id ?? ''),
@@ -152,7 +152,7 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
                 <View style={styles.tagPill}>
                   <Text style={styles.tagText}>{item.genre} · {item.mood}</Text>
                 </View>
-                <Equalizer genre={item.genre} levels={isActive ? eqLevels : null} />
+                <Equalizer levels={isActive ? eqLevels : null} />
                 <Text style={styles.state}>
                   {!isActive ? '' : status.isBuffering && !isPlaying ? 'Loading…' : finished ? 'Tap to replay' : isPlaying ? '' : 'Paused'}
                 </Text>
