@@ -31,8 +31,15 @@ def config() -> tuple[str, str, str]:
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     publishable = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
     secret = os.environ.get("SUPABASE_SECRET_KEY", "")
-    if not (url and publishable and secret):
-        raise RuntimeError("Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY in tools/.env")
+    missing = [name for name, value in (("SUPABASE_URL", url), ("SUPABASE_PUBLISHABLE_KEY", publishable),
+                                        ("SUPABASE_SECRET_KEY", secret)) if not value]
+    if missing:
+        hint = ""
+        if ENV_FILE.with_name(".env.txt").exists():
+            hint = " Found tools/.env.txt: Notepad added .txt, so rename it to .env (ren .env.txt .env)."
+        elif not ENV_FILE.exists():
+            hint = " tools/.env does not exist yet: copy .env.example to .env and fill it in."
+        raise RuntimeError(f"Missing {', '.join(missing)} in tools/.env.{hint}")
     return url, publishable, secret
 
 

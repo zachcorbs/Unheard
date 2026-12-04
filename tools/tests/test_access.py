@@ -21,12 +21,12 @@ from helpers import make_tagged_tone
 
 try:
     supabase_client.config()
-    CONFIGURED = True
-except RuntimeError:
-    CONFIGURED = False
+    SKIP_REASON = ""
+except RuntimeError as problem:
+    SKIP_REASON = str(problem)
 
 pytestmark = [
-    pytest.mark.skipif(not CONFIGURED, reason="Supabase settings not found in tools/.env"),
+    pytest.mark.skipif(bool(SKIP_REASON), reason=SKIP_REASON),
     pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg is not installed"),
 ]
 

@@ -69,7 +69,7 @@ In Notepad, paste your Project URL, publishable key and secret key, then save.
 .venv\Scripts\python.exe -m pytest
 ```
 
-Expected: `29 passed`. The tests create a test listener and two test tracks, check that nothing private
+Expected: `29 passed`. If it says `5 passed, 24 skipped`, read the SKIPPED line underneath: it says which setting is missing from `tools\.env`. The tests create a test listener and two test tracks, check that nothing private
 or identifying leaks, then delete everything they created.
 
 ## 6. Add your own test tracks
