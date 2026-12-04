@@ -30,7 +30,13 @@ Close PowerShell and open it again, then check: `ffmpeg -version` and `python --
 
 ## 3. Send the database and server functions to Supabase
 
+Run these from the **top `unheard` folder** (not `mobile`), after getting the latest code.
+The `dir` line should list `discover-feed` and `reveal`; if it says the path doesn't exist, you are in the wrong folder or haven't pulled.
+
 ```powershell
+cd $HOME\Documents\unheard
+git pull
+dir supabase\functions
 npx.cmd supabase@3.5.0 login
 npx.cmd supabase@3.5.0 link --project-ref YOUR_PROJECT_REF
 npx.cmd supabase@3.5.0 db push --remote
