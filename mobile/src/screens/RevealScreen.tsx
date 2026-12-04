@@ -2,7 +2,9 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import Equalizer, { equalizerStyle } from '../components/Equalizer';
 import { FeedItem, RevealedTrack, revealTrack } from '../lib/api';
+import { useEqualizerLevels } from '../lib/useEqualizerLevels';
 import { colours } from '../theme';
 
 type Props = { item: FeedItem; onClose: () => void };
@@ -17,6 +19,7 @@ export default function RevealScreen({ item, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const player = useAudioPlayer(null, { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
+  const levels = useEqualizerLevels(player, equalizerStyle(item.genre).bars, item.genre, status.playing, 7);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +38,8 @@ export default function RevealScreen({ item, onClose }: Props) {
   }, [item.preview_id, player]);
 
   return (
-    <View style={[styles.container, { backgroundColor: item.colour }]}>
+    <View style={styles.container}>
+      <View style={styles.glow} />
       <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close and go back to Discover">
         <Text style={styles.closeText}>Close</Text>
       </Pressable>
@@ -45,6 +49,7 @@ export default function RevealScreen({ item, onClose }: Props) {
         <ActivityIndicator color={colours.text} />
       ) : (
         <>
+          <Equalizer genre={item.genre} levels={levels} height={120} />
           <Text style={styles.title} accessibilityRole="header">{track.title}</Text>
           <Text style={styles.artist}>{track.artist_name}</Text>
           <Text style={styles.meta}>{track.genre} · {track.mood}</Text>
@@ -66,14 +71,15 @@ export default function RevealScreen({ item, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colours.background, overflow: 'hidden' },
+  glow: { position: 'absolute', width: 460, height: 460, borderRadius: 230, backgroundColor: colours.purpleDeep, opacity: 0.4 },
   close: { position: 'absolute', top: 56, left: 20, padding: 8 },
   closeText: { color: colours.text, fontSize: 16 },
-  title: { color: colours.text, fontSize: 32, fontWeight: '700', textAlign: 'center' },
-  artist: { color: colours.accent, fontSize: 22, marginTop: 8, textAlign: 'center' },
+  title: { color: colours.text, marginTop: 32, fontSize: 32, fontWeight: '700', textAlign: 'center' },
+  artist: { color: colours.purpleSoft, fontSize: 22, marginTop: 8, textAlign: 'center' },
   meta: { color: colours.muted, fontSize: 16, marginTop: 8, textTransform: 'capitalize' },
-  playButton: { backgroundColor: colours.text, borderRadius: 40, paddingHorizontal: 40, paddingVertical: 16, marginTop: 40 },
-  playText: { color: colours.background, fontSize: 18, fontWeight: '700' },
+  playButton: { backgroundColor: colours.purple, borderRadius: 40, paddingHorizontal: 40, paddingVertical: 16, marginTop: 40 },
+  playText: { color: colours.text, fontSize: 18, fontWeight: '700' },
   time: { color: colours.text, marginTop: 16, fontVariant: ['tabular-nums'] },
   error: { color: colours.danger, textAlign: 'center' },
 });

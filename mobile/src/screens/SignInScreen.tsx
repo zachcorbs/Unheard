@@ -26,7 +26,7 @@ export default function SignInScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Text style={styles.title} accessibilityRole="header">Unheard</Text>
+      <Text style={styles.title} accessibilityRole="header">Unheard<Text style={styles.titleAccent}>.</Text></Text>
       <Text style={styles.subtitle}>Hear the music before you meet the artist.</Text>
       <TextInput
         style={styles.input}
@@ -57,7 +57,7 @@ export default function SignInScreen() {
         onPress={() => submit('signIn')}
         accessibilityRole="button"
       >
-        {busy ? <ActivityIndicator color={colours.background} /> : <Text style={styles.buttonText}>Sign in</Text>}
+        {busy ? <ActivityIndicator color={colours.text} /> : <Text style={styles.buttonText}>Sign in</Text>}
       </Pressable>
       <Pressable disabled={!ready} onPress={() => submit('signUp')} accessibilityRole="button" style={styles.link}>
         <Text style={[styles.linkText, !ready && styles.disabled]}>Create an account</Text>
@@ -70,18 +70,21 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colours.background, justifyContent: 'center', padding: 24 },
   title: { color: colours.text, fontSize: 40, fontWeight: '700', textAlign: 'center' },
+  titleAccent: { color: colours.red },
   subtitle: { color: colours.muted, fontSize: 16, textAlign: 'center', marginTop: 8, marginBottom: 32 },
   input: {
     backgroundColor: colours.surface,
     color: colours.text,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colours.purpleDeep,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
     marginBottom: 12,
   },
-  button: { backgroundColor: colours.accent, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
-  buttonText: { color: colours.background, fontSize: 17, fontWeight: '700' },
+  button: { backgroundColor: colours.purple, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
+  buttonText: { color: colours.text, fontSize: 17, fontWeight: '700' },
   disabled: { opacity: 0.4 },
   link: { alignItems: 'center', paddingVertical: 16 },
   linkText: { color: colours.text, fontSize: 15 },

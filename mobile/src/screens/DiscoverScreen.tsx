@@ -11,7 +11,9 @@ import {
   Text,
   View,
 } from 'react-native';
+import Equalizer, { equalizerStyle } from '../components/Equalizer';
 import { Feed, FeedItem, fetchFeed } from '../lib/api';
+import { useEqualizerLevels } from '../lib/useEqualizerLevels';
 import { colours } from '../theme';
 
 type Props = { paused: boolean; onReveal: (item: FeedItem) => void; onSignOut: () => void };
@@ -45,6 +47,15 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
   useEffect(() => {
     load();
   }, [load]);
+
+  const activeGenre = feed?.items[activeIndex]?.genre ?? '';
+  const eqLevels = useEqualizerLevels(
+    player,
+    equalizerStyle(activeGenre).bars,
+    activeGenre,
+    status.playing,
+    seedFromId(feed?.items[activeIndex]?.preview_id ?? ''),
+  );
 
   const linksExpired = feed ? Date.now() - feed.fetchedAt > feed.linkSeconds * 1000 - LINK_SAFETY_MS : false;
   const active = feed?.items[activeIndex];
@@ -123,7 +134,7 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
             const isActive = index === activeIndex;
             return (
               <Pressable
-                style={[styles.card, { height: pageHeight, backgroundColor: item.colour }]}
+                style={[styles.card, { height: pageHeight }]}
                 onPress={() => {
                   if (!isActive) return;
                   if (finished) {
@@ -137,13 +148,14 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
                   isActive && isPlaying ? 'Playing. Tap to pause.' : 'Paused. Tap to play.'
                 }`}
               >
-                <Text style={styles.tag}>{item.genre}</Text>
-                <Text style={styles.mood}>{item.mood}</Text>
-                {isActive && (
-                  <Text style={styles.state}>
-                    {status.isBuffering && !isPlaying ? 'Loading…' : finished ? 'Tap to replay' : isPlaying ? '' : 'Paused'}
-                  </Text>
-                )}
+                <View style={styles.glow} />
+                <View style={styles.tagPill}>
+                  <Text style={styles.tagText}>{item.genre} · {item.mood}</Text>
+                </View>
+                <Equalizer genre={item.genre} levels={isActive ? eqLevels : null} />
+                <Text style={styles.state}>
+                  {!isActive ? '' : status.isBuffering && !isPlaying ? 'Loading…' : finished ? 'Tap to replay' : isPlaying ? '' : 'Paused'}
+                </Text>
                 {isActive && status.duration > 0 && (
                   <View style={styles.progressTrack}>
                     <View style={[styles.progressFill, { width: `${Math.min(100, (status.currentTime / status.duration) * 100)}%` }]} />
@@ -169,6 +181,12 @@ export default function DiscoverScreen({ paused, onReveal, onSignOut }: Props) {
   );
 }
 
+function seedFromId(id: string) {
+  let total = 0;
+  for (const char of id) total = (total * 31 + char.charCodeAt(0)) % 1000;
+  return total;
+}
+
 function Centered({ children }: { children: React.ReactNode }) {
   return <View style={styles.centered}>{children}</View>;
 }
@@ -184,27 +202,53 @@ function Button({ label, onPress, subtle }: { label: string; onPress: () => void
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colours.background },
   centered: { flex: 1, backgroundColor: colours.background, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { justifyContent: 'center', alignItems: 'center', padding: 32 },
-  tag: { color: colours.text, fontSize: 34, fontWeight: '700', textTransform: 'capitalize' },
-  mood: { color: colours.muted, fontSize: 20, marginTop: 8, textTransform: 'capitalize' },
-  state: { color: colours.text, fontSize: 16, marginTop: 32, minHeight: 22 },
-  progressTrack: { width: '70%', height: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 2, marginTop: 16 },
-  progressFill: { height: 4, backgroundColor: colours.text, borderRadius: 2 },
+  card: { justifyContent: 'center', alignItems: 'center', backgroundColor: colours.background, overflow: 'hidden' },
+  // A soft purple glow behind the EQ, so the screen is mostly black with a purple heart.
+  glow: {
+    position: 'absolute',
+    width: 420,
+    height: 420,
+    borderRadius: 210,
+    backgroundColor: colours.purpleDeep,
+    opacity: 0.35,
+  },
+  tagPill: {
+    position: 'absolute',
+    top: 60,
+    left: 20,
+    borderWidth: 1,
+    borderColor: colours.purpleDeep,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: 'rgba(8,7,10,0.6)',
+  },
+  tagText: { color: colours.purpleSoft, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase' },
+  state: { color: colours.muted, fontSize: 15, marginTop: 24, minHeight: 20 },
+  progressTrack: {
+    position: 'absolute',
+    bottom: 140,
+    width: '70%',
+    height: 3,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 2,
+  },
+  progressFill: { height: 3, backgroundColor: colours.red, borderRadius: 2 },
   revealButton: {
     position: 'absolute',
     bottom: 64,
-    backgroundColor: colours.accent,
+    backgroundColor: colours.purple,
     paddingHorizontal: 28,
     paddingVertical: 14,
     borderRadius: 28,
   },
-  revealText: { color: colours.background, fontSize: 17, fontWeight: '700' },
-  signOut: { position: 'absolute', top: 56, right: 20, padding: 8 },
-  signOutText: { color: colours.muted, fontSize: 14 },
+  revealText: { color: colours.text, fontSize: 17, fontWeight: '700' },
+  signOut: { position: 'absolute', top: 60, right: 20, padding: 4 },
+  signOutText: { color: colours.muted, fontSize: 13 },
   errorText: { color: colours.danger, textAlign: 'center', marginBottom: 16 },
   emptyText: { color: colours.muted, textAlign: 'center', marginBottom: 16 },
-  button: { backgroundColor: colours.accent, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12, marginTop: 8 },
-  buttonText: { color: colours.background, fontWeight: '700' },
+  button: { backgroundColor: colours.purple, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12, marginTop: 8 },
+  buttonText: { color: colours.text, fontWeight: '700' },
   subtleButton: { backgroundColor: 'transparent' },
   subtleButtonText: { color: colours.muted },
 });
